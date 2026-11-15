@@ -92,10 +92,7 @@ cropwise/
 ### 1. Leaflet Interactive Map & NASA GIBS MODIS Terra NDVI
 - **Visibility Fix:** Imported `leaflet/dist/leaflet.css` in `main.jsx` and `FieldMap.jsx`, set explicit `320px` container height, and configured `map.invalidateSize()` on mount and tab/resize events.
 - **Marker Icon Fix:** Configured `L.Icon` with `marker-icon-2x.png`, `marker-icon.png`, and `marker-shadow.png` resolving Vite asset bundler paths.
-- **NASA GIBS NDVI Tile Layer:** Verified layer identifier `MODIS_Terra_NDVI_16Day` from `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml`. Overlaid over OpenStreetMap Web Mercator base with:
-  - Toggle checkbox (NASA GIBS NDVI Layer)
-  - Date selector defaulting to ~10 days ago
-  - Dynamic opacity slider (20% to 100%)
+- **NASA GIBS Map Layers:** Verified layer identifiers `MODIS_Terra_L3_NDVI_16Day`, `SMAP_L3_Passive_Day_Soil_Moisture`, and `IMERG_Precipitation_Rate_30min` from the GIBS WMTS capabilities. The map can switch among the layers, uses their respective tile matrix sets, and shows an opacity control.
 - **Map Presence:** Active on both **Dashboard** and **Onboarding**.
 
 ### 2. Live Location & Draggable Field Marker
@@ -110,7 +107,7 @@ cropwise/
 - **Sample Badge Condition:** The `SAMPLE DATA` badge displays **only** when `sample === true` (live data is shown with an active green "Live API Calibrated" pill).
 - **True Source Attribution:**
   - Weather: `Open-Meteo Weather Forecast (Model numerical weather prediction - GFS/ECMWF)`
-  - Evaporation & Solar: `NASA POWER Agroclimatology (GPM IMERG, MERRA-2, SMAP assimilation)`
+  - NASA POWER climate and soil-wetness values are model-based estimates; root-zone wetness is not a satellite observation.
   - Soil: `ISRIC SoilGrids 250m (Machine learning spatial prediction)`
   - Never misrepresents model values as physical satellite observations.
 - **Field Name Personalization:** Displays saved field name from `location.name`, preserving "Demo Farmer: Plot 4B (Baramati)" for the demo farm.
