@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "home": "Home",
+    "plan": "Plan",
+    "rotations": "Rotations",
+    "leaf": "Leaf",
+    "chat": "Chat",
+    "sensor": "Sensor",
+    "log": "Log",
+    "nasa": "NASA Hub",
+    "modules": "Decision Modules",
+    "farmSetup": "Farm Setup"
+  },
+  "header": {
+    "appName": "CropWise",
+    "nasaBadge": "NASA Data"
+  },
+  "disclaimer": "This tool supports, not replaces, farmer judgment and local agricultural experts.",
+  "common": {
+    "online": "Online",
+    "offline": "Offline",
+    "sampleData": "SAMPLE DATA",
+    "readAloud": "Read Aloud",
+    "share": "WhatsApp",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "add": "Add",
+    "verify": "Verify with Expert",
+    "send": "Send",
+    "scan": "Scan Leaf",
+    "gallery": "From Gallery",
+    "demoReading": "Get Demo Reading",
+    "confidence": "Confidence"
+  },
+  "onboarding": {
+    "title": "Welcome to CropWise",
+    "subtitle": "AI-powered advisory for your farm",
+    "selectLanguage": "Select Language",
+    "detectLocation": "Detect Field Location",
+    "detecting": "Detecting...",
+    "locationFound": "Field location found",
+    "selectCrops": "Select Your Crops",
+    "selectIrrigation": "Irrigation Type",
+    "priorities": "Farm Priorities",
+    "prioritiesHint": "Drag to rank your priorities",
+    "getStarted": "Get Started",
+    "crops": {
+      "wheat": "Wheat",
+      "maize": "Maize",
+      "soybean": "Soybean",
+      "rice": "Rice",
+      "onion": "Onion"
+    },
+    "irrigation": {
+      "rainfed": "Rainfed",
+      "drip": "Drip",
+      "canal": "Canal",
+      "sprinkler": "Sprinkler"
+    },
+    "priorities_list": {
+      "yield": "Maximize Yield",
+      "cost": "Reduce Costs",
+      "water": "Save Water",
+      "soil": "Soil Health",
+      "pest": "Pest Control"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "soilHealth": "Soil Health Score",
+    "weatherAlerts": "Weather Alerts",
+    "waterBalance": "Water Balance",
+    "canopyVigor": "Canopy Vigor Map",
+    "cropStress": "Crop Stress Forecast",
+    "fieldTelemetry": "Live Field Telemetry",
+    "toRotations": "View Rotations",
+    "toLeafCheck": "Leaf Check"
+  },
+  "weeklyPlan": {
+    "title": "Weekly Plan",
+    "audioBriefing": "Audio Briefing",
+    "playBriefing": "Play Briefing",
+    "schedule": "7-Day Schedule",
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "rotations": {
+    "title": "Rotations",
+    "climateSliders": "Climate Parameters",
+    "rainfall": "Annual Rainfall (mm)",
+    "temperature": "Mean Temperature (°C)",
+    "strategies": "Rotation Strategies",
+    "trajectory": "3-Year Nitrogen Trajectory",
+    "faq": "Frequently Asked Questions"
+  },
+  "leafCheck": {
+    "title": "Leaf Check",
+    "aiScan": "AI Leaf Scan",
+    "results": "Scan Results",
+    "treatmentPlan": "Treatment Plan",
+    "environmental": "Environmental",
+    "fertilizer": "Fertilizer",
+    "cause": "Likely cause",
+    "treatment": "Treatment",
+    "prevention": "Prevention",
+    "expertVerification": "Expert Verification",
+    "heading": "Leaf Check & Plant Disease Diagnostic",
+    "subtitle": "Add a clear leaf photo for an AI-assisted diagnosis.",
+    "choosePhoto": "Choose photo",
+    "analyze": "Analyze leaf",
+    "analyzing": "Analyzing…",
+    "photoTitle": "Leaf Photo",
+    "photoPrompt": "Select a photo to preview it here.",
+    "photoAlt": "Selected crop leaf",
+    "history": "Diagnosis History",
+    "noHistory": "No saved diagnoses yet.",
+    "lowConfidence": "Confidence is low. Please take a clearer photo in good light and try again.",
+    "estimate": "This is an estimate. Confirm with a local agronomist."
+  },
+  "chat": {
+    "title": "AI Agronomist",
+    "online": "Online",
+    "placeholder": "Ask about your crops...",
+    "quickPrompts": "Quick Questions",
+    "advisor": "Gemini agricultural advisor",
+    "contextHint": "Answers use your selected language and the current field context.",
+    "thinking": "Thinking…",
+    "empty": "Ask about your crop, soil, or weather.",
+    "listen": "Listen",
+    "speechUnsupported": "Speech recognition is not supported by this browser. You can type your question instead.",
+    "recordingError": "Microphone error: {{error}}",
+    "prompt1": "When should I irrigate?",
+    "prompt2": "What signs of pests should I check?",
+    "prompt3": "How can I improve soil health?",
+    "heading": "Agronomic AI Advisor",
+    "recordingStatus": "Recording voice input…",
+    "recordingHint": "Select to stop",
+    "pressToSpeak": "Press to speak"
+  },
+  "sensor": {
+    "title": "Sensor",
+    "battery": "LoRa Battery",
+    "soilProbe": "Soil Probe Metrics",
+    "nasaComparison": "NASA SMAP vs Ground Truth",
+    "sevenDayChart": "7-Day Sensor History",
+    "webhookUrl": "Webhook URL"
+  },
+  "fieldLog": {
+    "title": "Field Log",
+    "activityOverview": "Activity Overview",
+    "filter": "Filter",
+    "addLog": "Add Log Entry",
+    "filters": {
+      "all": "All",
+      "irrigated": "Irrigated",
+      "sprayed": "Sprayed",
+      "fertilized": "Fertilized",
+      "sowed": "Sowed"
+    }
+  },
+  "pageTitles": {
+    "dashboard": "Farm Decision Dashboard",
+    "weeklyPlan": "Weekly Agronomic Plan",
+    "rotations": "Crop Rotation Strategies",
+    "leafCheck": "Leaf Check & Health",
+    "chat": "Agronomic AI Advisor",
+    "sensor": "Sensor & NASA POWER",
+    "fieldLog": "Field Activity Log",
+    "onboarding": "Farmer Onboarding & Field Setup"
+  },
+  "nasa": {
+    "title": "NASA Data Hub",
+    "subtitle": "What each dataset measures, how CropWise uses it, and whether it is actually connected.",
+    "resolution": "Resolution",
+    "appUse": "How CropWise uses it",
+    "appeearsTitle": "Optional MODIS NDVI point task",
+    "appeearsConfigured": "Earthdata is configured. Background AppEEARS task status: {{status}}. The screen does not wait for processing.",
+    "appeearsPlanned": "Earthdata credentials are not configured. AppEEARS point extraction remains planned.",
+    "status": {
+      "live": "live",
+      "map": "map layer",
+      "static": "static",
+      "planned": "planned"
+    },
+    "datasets": {
+      "power": {
+        "name": "NASA POWER",
+        "measures": "Daily weather and climate estimates, including model-based soil wetness.",
+        "use": "Drives climate summaries and planning; soil wetness is model-based, not a satellite observation."
+      },
+      "modis": {
+        "name": "MODIS NDVI",
+        "measures": "Vegetation greenness over repeated 16-day periods.",
+        "use": "Optional NASA GIBS vegetation map layer for regional crop vigor."
+      },
+      "smap": {
+        "name": "SMAP soil moisture",
+        "measures": "Microwave estimates of surface soil moisture.",
+        "use": "Optional NASA GIBS map context; not a field-scale probe reading."
+      },
+      "gpm": {
+        "name": "GPM IMERG rainfall",
+        "measures": "Satellite-based precipitation estimates, updated frequently.",
+        "use": "Optional NASA GIBS rainfall layer for recent precipitation context."
+      },
+      "ecostress": {
+        "name": "ECOSTRESS",
+        "measures": "Land surface temperature and plant water stress.",
+        "use": "Not currently fetched or displayed by CropWise."
+      },
+      "landsat": {
+        "name": "Landsat / HLS",
+        "measures": "Surface reflectance and vegetation change.",
+        "use": "Not currently fetched or displayed by CropWise."
+      },
+      "srtm": {
+        "name": "SRTM / NASADEM",
+        "measures": "Elevation and land shape.",
+        "use": "The current terrain endpoint uses an Open-Meteo elevation stand-in, not NASADEM."
+      },
+      "grace": {
+        "name": "GRACE-FO",
+        "measures": "Large-area changes in total water storage.",
+        "use": "The current regional trend is illustrative static data, not a fresh satellite retrieval."
+      }
+    }
+  }
+}

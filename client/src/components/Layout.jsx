@@ -1,0 +1,55 @@
+import { Outlet, useLocation } from 'react-router-dom'
+import Header from './Header'
+import BottomNav from './BottomNav'
+import Sidebar from './Sidebar'
+import OfflineIndicator from './OfflineIndicator'
+import { useTranslation } from 'react-i18next'
+
+const pageTitleKeys = {
+  '/dashboard': 'dashboard',
+  '/weekly-plan': 'weeklyPlan',
+  '/rotations': 'rotations',
+  '/leaf-check': 'leafCheck',
+  '/chat': 'chat',
+  '/sensor': 'sensor',
+  '/field-log': 'fieldLog',
+  '/onboarding': 'onboarding',
+  '/nasa-data': 'nasa',
+}
+
+export default function Layout() {
+  const location = useLocation()
+  const { t } = useTranslation()
+  const isOnboarding = location.pathname === '/onboarding'
+  const titleKey = pageTitleKeys[location.pathname]
+  const title = titleKey
+    ? t(titleKey === 'nasa' ? 'nasa.title' : `pageTitles.${titleKey}`)
+    : 'CropWise'
+
+  return (
+    <div className="min-h-screen bg-cw-background text-cw-on-surface">
+      {/* Sidebar for Desktop */}
+      {!isOnboarding && <Sidebar />}
+
+      {/* Header */}
+      {!isOnboarding && <Header title={title} />}
+
+      {/* Main Content Area */}
+      <main
+        className={`w-full transition-all ${
+          isOnboarding
+            ? 'min-h-screen'
+            : 'pt-20 pb-20 lg:pb-10 lg:ml-64 lg:w-[calc(100%-16rem)]'
+        }`}
+      >
+        <Outlet />
+      </main>
+
+      {/* Bottom Nav for Mobile */}
+      {!isOnboarding && <BottomNav />}
+
+      {/* Offline Status Float */}
+      <OfflineIndicator />
+    </div>
+  )
+}
