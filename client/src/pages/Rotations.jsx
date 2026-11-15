@@ -225,7 +225,7 @@ export default function Rotations() {
                   {t('common.sampleData')}
                 </span>
               )}
-              {!isSampleData && (
+              {!loading && !isSampleData && climateData?.sample === false && (
                 <span className="text-label-sm uppercase tracking-wider font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   NASA POWER Climatology Synced
@@ -259,7 +259,7 @@ export default function Rotations() {
           <div className="grid sm:grid-cols-2 gap-3">
             {details.map((detail, detailIndex) => <div key={labels[detailIndex]} className="rounded-xl bg-cw-surface-container-low p-3">
               <strong>{labels[detailIndex]}</strong>
-              <p className="text-body-sm text-cw-on-surface-variant mt-1">{translatedText[index + detailIndex] || detail}</p>
+              <p className="text-body-sm text-cw-on-surface-variant mt-1">{translatedText[index + detailIndex + 1] || detail}</p>
             </div>)}
           </div>
         </section>

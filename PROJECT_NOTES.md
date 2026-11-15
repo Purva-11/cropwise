@@ -22,7 +22,7 @@ cropwise/
 ├── supabase/
 │   └── schema.sql                # Complete Supabase schema (8 tables, idempotent RLS, 15 Indian crop traits seed)
 ├── server/                       # Node.js + Express backend
-│   ├── .env                      # Local secret variables (empty defaults, ignored by git)
+│   ├── .env                      # Local secrets, ignored by git
 │   ├── .env.example              # Example environment configuration template
 │   ├── package.json              # Server dependencies (Express, CORS, Dotenv, Supabase)
 │   ├── test-endpoints.js         # Automated endpoint verification test suite
@@ -37,18 +37,21 @@ cropwise/
 │       ├── data/
 │       │   └── sampleFallback.js # High-fidelity fallback datasets with sample: true flags
 │       └── routes/
-│           ├── climate.js        # GET /api/climate (NASA POWER daily point, monthly stats, stress calendar)
-│           ├── forecast.js       # GET /api/forecast (Open-Meteo 7-day weather & air quality)
-│           ├── soil.js           # GET /api/soil (ISRIC SoilGrids 250m properties & taxonomy)
-│           ├── terrain.js        # GET /api/terrain (Open-Meteo elevation slope & erosion risk)
-│           ├── ndvi.js           # GET /api/ndvi/tiles (NASA GIBS MODIS Terra NDVI WMTS tile URL)
-│           └── waterTrend.js     # GET /api/water-trend (NASA GRACE-FO groundwater trend series)
+│           ├── climate.js        # GET /api/climate (NASA POWER climate/model data)
+│           ├── forecast.js       # GET /api/forecast (Open-Meteo)
+│           ├── soil.js           # GET /api/soil (ISRIC SoilGrids)
+│           ├── terrain.js        # GET /api/terrain
+│           ├── ndvi.js           # GET /api/ndvi/tiles (NASA GIBS WMTS metadata)
+│           ├── waterTrend.js     # GET /api/water-trend
+│           ├── leaf.js, chat.js, translate.js # Gemini-powered routes
+│           ├── sensors.js, fieldLog.js        # Supabase persistence
+│           └── nasa.js, cropTraits.js          # NASA status and crop traits
 └── client/                       # React 18 + Vite + Tailwind frontend
     ├── index.html                # Google Fonts (Plus Jakarta Sans & Material Symbols)
     ├── package.json              # Client dependencies
     ├── postcss.config.js         # PostCSS config
     ├── tailwind.config.js        # Extended MD3 cw-* green color tokens
-    ├── vite.config.js            # Vite bundler config with /api proxy to http://localhost:5000
+    ├── vite.config.js            # /api proxy uses PORT from server/.env; strict client port 5173
     └── src/
         ├── main.jsx              # React entry point, Leaflet CSS import & marker setup
         ├── App.jsx               # React Router v6 wrapped with LocationProvider
@@ -60,11 +63,11 @@ cropwise/
         │   ├── useSpeech.js      # SpeechSynthesis hook with language voice hierarchy & pause/resume/stop
         │   └── useOnlineStatus.js# React hook for network online/offline events
         ├── components/
-        │   ├── FieldMap.jsx      # Leaflet map (320px explicit height, NASA GIBS NDVI overlay, draggable marker)
+        │   ├── FieldMap.jsx      # Leaflet map, NASA GIBS layer switching, draggable marker
         │   ├── LocationDetector.jsx # "Detect my field location" GPS button + Nominatim place search bar
         │   ├── Header.jsx        # Fixed header with app brand, NASA badge, language switcher
         │   ├── Sidebar.jsx       # Desktop left navigation (240px) with dynamic field name
-        │   ├── BottomNav.jsx     # Mobile fixed bottom navigation (7 modules)
+        │   ├── BottomNav.jsx     # Mobile fixed bottom navigation
         │   ├── Layout.jsx        # Responsive shell layout
         │   ├── OfflineIndicator.jsx # Live window.navigator.onLine status pill
         │   └── Disclaimer.jsx    # Mandatory agricultural judgment disclaimer
@@ -79,10 +82,11 @@ cropwise/
             ├── Dashboard.jsx     # 2. Main decision center, live API data, soil radial, FieldMap, voice briefing
             ├── WeeklyPlan.jsx    # 3. 7-day agronomic plan, live forecast sync, voice briefing with speech synthesis
             ├── Rotations.jsx     # 4. Multi-year crop rotation strategies, climate sliders, N trajectory
-            ├── LeafCheck.jsx     # 5. Plant health diagnostic, annotated vision boxes, IPM cards
-            ├── Chat.jsx          # 6. Agronomic AI advisor, quick prompts, voice note recording
-            ├── Sensor.jsx        # 7. LoRa hardware telemetry, NASA SMAP dual-line chart, cURL snippet
-            └── FieldLog.jsx      # 8. Activity log, filter chips, add log entry modal
+            ├── LeafCheck.jsx     # Gemini image diagnosis and saved history
+            ├── Chat.jsx          # Gemini advisor with speech input/output
+            ├── Sensor.jsx        # API instructions, demo ingest, ground/model chart
+            ├── FieldLog.jsx      # Supabase-backed notes and actions
+            └── NasaDataHub.jsx   # NASA dataset status and AppEEARS
 ```
 
 ---
@@ -174,7 +178,15 @@ The router contains **Onboarding, Dashboard, Weekly Plan, Rotations, Leaf Check,
 - **Weekly Plan / Rotations:** Use the climate, forecast, soil, and crop-trait routes. Plan actions follow the irrigation/rain, spray wind/rain-free, and fertilizer/light-rain rules. Rotation scores are heuristic, weighted by farmer priorities and adjusted by the rainfall/temperature controls; they are not validated agronomic prescriptions.
 - **Field Log / Sensors:** Load and save records through Supabase. Sensor ingestion requires the server-side API key; the demo button uses a separate public route. If there are no ground readings, the chart displays the NASA POWER model series only.
 - **NASA GIBS layers:** The verified layer IDs are `MODIS_Terra_L3_NDVI_16Day`, `SMAP_L3_Passive_Day_Soil_Moisture`, and `IMERG_Precipitation_Rate_30min`. The MODIS matrix set is `GoogleMapsCompatible_Level9`; SMAP and IMERG use `GoogleMapsCompatible_Level6`. The map supports layer switching. Do not use the former `MODIS_Terra_NDVI_16Day` identifier.
-- **NASA Data Hub:** Cards distinguish live API data, GIBS map layers, static illustrations, and planned datasets. NASA POWER soil wetness is explicitly model-based. AppEEARS task submission is asynchronous and only available when Earthdata credentials are configured; task completion/download is not currently integrated.
+- **NASA Data Hub:** Cards distinguish live API data, GIBS map layers, static illustrations, and planned datasets. NASA POWER soil wetness is explicitly model-based. AppEEARS submission uses product `MOD13Q1.061` and layer `_250m_16_days_NDVI`, runs asynchronously when Earthdata credentials are configured, and does not block the screen; task completion/download is not currently integrated.
 - **Localization:** The language preference persists and translations cover the navigation, header, NASA Data Hub, and selected Leaf Check/Chat content. **Localization is not yet complete for every existing label/button on every screen.** Some long advice is translated through the cached `/api/translate` endpoint.
 - **Data isolation:** No user authentication/field ownership flow exists yet. The server uses a service-role Supabase client, and current history/log/readings endpoints are not scoped to a signed-in farmer; do not treat this as multi-tenant production-ready storage.
 - **Live-data behavior:** External API routes cache successful responses for 24 hours and mark fallback payloads with `sample: true`. UI sample badges should only appear for those fallback payloads. NASA POWER daily soil wetness is a model estimate, not a satellite observation. GIBS overlays are map layers, not evidence that the underlying dataset has been downloaded into the app database.
+
+## Latest Local Validation
+
+- Root `npm run dev` starts Express on port 5000 and Vite on port 5173; both direct and proxied health checks passed, and the health check confirmed a live Supabase query.
+- `server/test-endpoints.js`, client production build, server JavaScript syntax checks, and locale JSON parsing passed. The build still reports the existing large-chunk advisory.
+- Climate and forecast were live for the tested location; SoilGrids returned `sample: true`. The sample badge appeared on the relevant screens.
+- A Gemini chat API smoke request succeeded once with `gemini-3.8-flash`; later translation/leaf requests encountered upstream 503 responses or timeouts. Retry those integrations when Gemini is responding normally.
+- An AppEEARS MOD13Q1 point-task submission was accepted during validation. Its submission status is currently held in server memory and is reset by a server restart; task completion/download is not implemented.

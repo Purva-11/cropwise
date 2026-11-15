@@ -137,7 +137,7 @@ export function useSpeech() {
       }
 
       utterance.onerror = (e) => {
-        if (e.error !== 'canceled') {
+        if (!['canceled', 'interrupted'].includes(e.error)) {
           console.warn('[Speech] Playback error:', e.error)
           setSpeechError(`Speech synthesis error: ${e.error}`)
         }

@@ -86,6 +86,7 @@ export default function Dashboard() {
   const isSampleData = Boolean(
     forecastData?.sample === true || soilData?.sample === true || climateData?.sample === true
   )
+  const hasLiveData = [forecastData, soilData, climateData].some((data) => data?.sample === false)
 
   // Today's forecast values from real API
   const todayForecast = forecastData?.daily_forecast?.[0]
@@ -160,7 +161,7 @@ export default function Dashboard() {
                   {t('common.sampleData')}
                 </span>
               )}
-              {!isSampleData && (
+              {!dataLoading && !isSampleData && hasLiveData && (
                 <span className="text-label-sm uppercase tracking-wider font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   Live API Calibrated

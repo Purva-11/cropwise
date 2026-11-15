@@ -19,7 +19,7 @@ async function startAppeearsTask(lat, lon) {
     const end = new Date()
     const start = new Date(end)
     start.setDate(end.getDate() - 32)
-    const dateString = (date) => date.toISOString().slice(0, 10)
+    const dateString = (date) => `${date.toISOString().slice(5, 7)}-${date.toISOString().slice(8, 10)}-${date.toISOString().slice(0, 4)}`
     const task = await fetch('https://appeears.earthdatacloud.nasa.gov/api/task', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -28,12 +28,15 @@ async function startAppeearsTask(lat, lon) {
         task_name: `CropWise MOD13Q1 ${dateString(end)}`,
         params: {
           dates: [{ startDate: dateString(start), endDate: dateString(end) }],
-          layers: [{ product: 'MOD13Q1.061', layer: '250m_16_days_NDVI' }],
+          layers: [{ product: 'MOD13Q1.061', layer: '_250m_16_days_NDVI' }],
           coordinates: [{ id: 'field', latitude: lat, longitude: lon }],
         },
       }),
     })
-    if (!task.ok) throw new Error(`AppEEARS task request failed (HTTP ${task.status})`)
+    if (!task.ok) {
+      const details = await task.text()
+      throw new Error(`AppEEARS task request failed (HTTP ${task.status}): ${details.slice(0, 300)}`)
+    }
     const result = await task.json()
     taskState = { status: 'submitted', taskId: result.task_id || result.taskId || null, error: null }
   } catch (error) {

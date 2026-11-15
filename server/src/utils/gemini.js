@@ -3,6 +3,8 @@ import { config } from '../config/env.js'
 let modelName
 let modelsFetchedAt = 0
 const MODEL_CACHE_MS = 60 * 60 * 1000
+const MODEL_REQUEST_TIMEOUT_MS = 30000
+const GENERATION_REQUEST_TIMEOUT_MS = 120000
 
 export async function getFlashModel() {
   if (!config.GEMINI_API_KEY) {
@@ -14,12 +16,20 @@ export async function getFlashModel() {
   if (modelName && Date.now() - modelsFetchedAt < MODEL_CACHE_MS) return modelName
 
   let response
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), MODEL_REQUEST_TIMEOUT_MS)
   try {
     response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(config.GEMINI_API_KEY)}`
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(config.GEMINI_API_KEY)}`,
+      { signal: controller.signal }
     )
   } catch {
-    throw Object.assign(new Error('Could not reach Gemini to list available models. Check the server network connection and try again.'), { status: 502 })
+    const message = controller.signal.aborted
+      ? 'Gemini model discovery timed out. Check the server network connection and try again.'
+      : 'Could not reach Gemini to list available models. Check the server network connection and try again.'
+    throw Object.assign(new Error(message), { status: 502 })
+  } finally {
+    clearTimeout(timeout)
   }
   if (!response.ok) {
     const error = new Error(response.status === 429
@@ -56,6 +66,8 @@ export async function getFlashModel() {
 export async function generateContent(contents, generationConfig = {}) {
   const model = await getFlashModel()
   let response
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), GENERATION_REQUEST_TIMEOUT_MS)
   try {
     response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(config.GEMINI_API_KEY)}`,
@@ -63,10 +75,16 @@ export async function generateContent(contents, generationConfig = {}) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents, generationConfig }),
+        signal: controller.signal,
       }
     )
   } catch {
-    throw Object.assign(new Error('Could not reach Gemini. Check the server network connection and try again.'), { status: 502 })
+    const message = controller.signal.aborted
+      ? 'Gemini request timed out. Check the server network connection and try again.'
+      : 'Could not reach Gemini. Check the server network connection and try again.'
+    throw Object.assign(new Error(message), { status: 502 })
+  } finally {
+    clearTimeout(timeout)
   }
 
   if (!response.ok) {

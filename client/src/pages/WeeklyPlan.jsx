@@ -14,12 +14,14 @@ export default function WeeklyPlan() {
   const [climateData, setClimateData] = useState(null)
   const [soilData, setSoilData] = useState(null)
   const [fetchError, setFetchError] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
   const [translatedAdvice, setTranslatedAdvice] = useState([])
   const [completedDays, setCompletedDays] = useState(['Mon'])
 
   // Fetch real 7-day forecast from backend
   useEffect(() => {
     let isCancelled = false
+    setIsLoading(true)
 
     async function loadForecast() {
       try {
@@ -41,6 +43,7 @@ export default function WeeklyPlan() {
       } catch (err) {
         if (!isCancelled) setFetchError(err.message)
       } finally {
+        if (!isCancelled) setIsLoading(false)
       }
     }
 
@@ -111,21 +114,18 @@ export default function WeeklyPlan() {
   // Dynamic Multi-Language Speech Text for Weekly Summary
   const weeklyBriefingText = useMemo(() => {
     const lang = i18n.language || 'en'
-    const rainyDay = planDays.find((d) => d.tags.includes('Hold Spray'))
+    const irrigationDays = planDays.filter((day) => day.tags.includes('Irrigate')).map((day) => day.day)
+    const safeSprayDays = planDays.filter((day) => day.tags.includes('Safe Spray Window')).map((day) => day.day)
+    const heavyRainDays = planDays.filter((day) => day.note.includes('Heavy-rain risk')).map((day) => day.day)
+    const days = (items, empty) => items.length ? items.join(', ') : empty
 
     if (lang === 'mr') {
-      return `आठवड्याचा शेती आराखडा: या आठवड्यात सरासरी तापमान अनुकूल राहील. ${
-        rainyDay ? `${rainyDay.day} दिवशी पावसाची शक्यता असल्याने फवारणी टाळा.` : 'सर्व दिवस सिंचनासाठी आणि शेत कामांसाठी योग्य आहेत.'
-      } पिकांचे कीड नियंत्रण वेळेवर करा.`
+      return `आठवड्याचा शेती आराखडा: सिंचन तपासणीचे दिवस: ${days(irrigationDays, 'नाही')}. सुरक्षित फवारणीची शक्यता असलेले दिवस: ${days(safeSprayDays, 'नाही')}. जोरदार पावसाचा धोका: ${days(heavyRainDays, 'नाही')}. मातीची स्थिती आणि उत्पादनाच्या लेबलनुसार निर्णय घ्या.`
     }
     if (lang === 'hi') {
-      return `साप्ताहिक कृषि कार्य योजना: इस सप्ताह मौसम सामान्य रहेगा। ${
-        rainyDay ? `${rainyDay.day} को वर्षा की संभावना है, अतः कीटनाशक छिड़काव रोकें।` : 'सभी दिन सिंचाई और निराई-गुड़ाई के लिए अनुकूल हैं।'
-      } सुबह के समय ड्रिप सिंचाई करें।`
+      return `साप्ताहिक कृषि कार्य योजना: सिंचाई जांच के दिन: ${days(irrigationDays, 'कोई नहीं')}। सुरक्षित छिड़काव की संभावना वाले दिन: ${days(safeSprayDays, 'कोई नहीं')}। भारी वर्षा का जोखिम: ${days(heavyRainDays, 'कोई नहीं')}। मिट्टी की स्थिति और उत्पाद लेबल के अनुसार निर्णय लें।`
     }
-    return `Weekly agronomic work plan: Weather conditions are generally favorable across the coming 7 days. ${
-      rainyDay ? `Rain expected on ${rainyDay.day}; hold off chemical applications.` : 'All days suitable for routine irrigation and monitoring.'
-    } Monitor whorls for early pest infestation.`
+    return `Weekly agronomic work plan: Irrigation checks are indicated for ${days(irrigationDays, 'none')}. Safer spray windows are ${days(safeSprayDays, 'none')}. Heavy-rain risk is forecast for ${days(heavyRainDays, 'none')}; avoid fertilizer and chemical applications on those days. Check soil and product labels before acting.`
   }, [i18n.language, planDays])
 
   useEffect(() => {
@@ -169,7 +169,7 @@ export default function WeeklyPlan() {
                   {t('common.sampleData')}
                 </span>
               )}
-              {!isSampleData && (
+              {!isLoading && !isSampleData && forecastData?.sample === false && (
                 <span className="text-label-sm uppercase tracking-wider font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   Live 7-Day Forecast Synced
