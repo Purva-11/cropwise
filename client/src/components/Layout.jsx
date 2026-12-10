@@ -42,6 +42,13 @@ export default function Layout() {
             : 'pt-20 pb-20 lg:pb-10 lg:ml-64 lg:w-[calc(100%-16rem)]'
         }`}
       >
+        <aside
+          role="note"
+          className="mx-4 mb-4 rounded-md border border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950"
+        >
+          Demo data only: CropWise has no authentication or farm-level data isolation. Do not enter
+          real or sensitive farm records.
+        </aside>
         <Outlet />
       </main>
 

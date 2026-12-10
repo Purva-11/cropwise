@@ -13,6 +13,7 @@ import {
 import Disclaimer from '../components/Disclaimer'
 import { SENSOR_METRICS } from '../data/sampleData'
 import { useLocationContext } from '../context/LocationContext'
+import { apiUrl } from '../lib/api'
 
 export default function Sensor() {
   const { t } = useTranslation()
@@ -43,8 +44,8 @@ export default function Sensor() {
     async function loadReadings() {
       try {
         const [sensorResponse, climateResponse] = await Promise.all([
-          fetch('/api/sensors'),
-          fetch(`/api/climate?lat=${location.lat}&lon=${location.lon}`),
+          fetch(apiUrl('/api/sensors')),
+          fetch(apiUrl(`/api/climate?lat=${location.lat}&lon=${location.lon}`)),
         ])
         const [sensorData, climate] = await Promise.all([sensorResponse.json(), climateResponse.json()])
         if (!sensorResponse.ok) throw new Error(sensorData.error || 'Could not load sensor readings.')
@@ -91,7 +92,7 @@ export default function Sensor() {
     setIsUpdating(true)
     setError('')
     try {
-      const response = await fetch('/api/sensors/demo', { method: 'POST' })
+      const response = await fetch(apiUrl('/api/sensors/demo'), { method: 'POST' })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Could not save a demo reading.')
       setReadings((previous) => [data.reading, ...previous])

@@ -16,6 +16,7 @@ import {
 } from 'recharts'
 import Disclaimer from '../components/Disclaimer'
 import FieldMap from '../components/FieldMap'
+import { apiUrl } from '../lib/api'
 import LocationDetector from '../components/LocationDetector'
 import { useLocationContext } from '../context/LocationContext'
 import { useSpeech } from '../hooks/useSpeech'
@@ -41,9 +42,9 @@ export default function Dashboard() {
     async function loadAllAgriData() {
       try {
         const [fRes, sRes, cRes] = await Promise.allSettled([
-          fetch(`/api/forecast?lat=${location.lat}&lon=${location.lon}`),
-          fetch(`/api/soil?lat=${location.lat}&lon=${location.lon}`),
-          fetch(`/api/climate?lat=${location.lat}&lon=${location.lon}`),
+          fetch(apiUrl(`/api/forecast?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl(`/api/soil?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl(`/api/climate?lat=${location.lat}&lon=${location.lon}`)),
         ])
 
         if (isCancelled) return

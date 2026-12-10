@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Disclaimer from '../components/Disclaimer'
 import { useLocationContext } from '../context/LocationContext'
 import { useSpeech } from '../hooks/useSpeech'
+import { apiUrl } from '../lib/api'
 
 export default function Chat() {
   const { t, i18n } = useTranslation()
@@ -22,8 +23,8 @@ export default function Chat() {
     async function loadContext() {
       try {
         const [soilResponse, forecastResponse] = await Promise.all([
-          fetch(`/api/soil?lat=${location.lat}&lon=${location.lon}`),
-          fetch(`/api/forecast?lat=${location.lat}&lon=${location.lon}`),
+          fetch(apiUrl(`/api/soil?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl(`/api/forecast?lat=${location.lat}&lon=${location.lon}`)),
         ])
         const [soil, forecast] = await Promise.all([soilResponse.json(), forecastResponse.json()])
         const preferences = JSON.parse(localStorage.getItem('cropwise_preferences') || '{}')
@@ -57,7 +58,7 @@ export default function Chat() {
     setIsSending(true)
     setError('')
     try {
-      const response = await fetch('/api/chat', {
+      const response = await fetch(apiUrl('/api/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, context: fieldContext, language: i18n.resolvedLanguage || 'en' }),

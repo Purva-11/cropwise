@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Disclaimer from '../components/Disclaimer'
+import { apiUrl } from '../lib/api'
 
 const filterCategories = [
   { id: 'all', label: 'All Activities', icon: 'list_alt' },
@@ -20,7 +21,7 @@ export default function FieldLog() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/field-log')
+    fetch(apiUrl('/api/field-log'))
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(data.error || 'Could not load field notes.')
@@ -66,7 +67,7 @@ export default function FieldLog() {
     setSaving(true)
     setError('')
     try {
-      const response = await fetch('/api/field-log', {
+      const response = await fetch(apiUrl('/api/field-log'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
