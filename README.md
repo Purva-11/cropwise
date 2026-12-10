@@ -194,18 +194,21 @@ automated coverage and make satellite processing durable before extending agrono
 The client dependency audit reports three advisories; `npm audit fix --prefix client --dry-run`
 found no semver-compatible fixes. No major dependency upgrades were applied.
 
-- **Moderate — `i18next` (`GHSA-6jcc-5g8w-32mx`)**: versions before 26.3.4 are affected by
-  prototype-pollution/denial-of-service behavior in `deepExtend`. The current app uses bundled,
+- **Moderate — `i18next@23.16.8` (`GHSA-6jcc-5g8w-32mx`)**: versions before 26.3.4 are affected
+  by prototype-pollution/denial-of-service behavior in `deepExtend`. The current app uses bundled,
   local translation files, not user-supplied translation resources, which limits exposure. The
-  audit's proposed `i18next@27.2.11` is a major upgrade and needs compatibility testing with
+  audit proposes `i18next@27.2.11`, a major upgrade whose package requires Node.js 22; the project
+  currently supports Node.js 18 and CI uses Node.js 20. It also needs compatibility testing with
   `react-i18next` and the existing locale setup.
 - **High — `react-router` / `react-router-dom` (`GHSA-wrjc-x8rr-h8h6`,
-  `GHSA-337j-9hxr-rhxg`, `GHSA-7m2v-44vx-v55w`, `GHSA-x8j4-g9rr-8j87`)**: the current v6 router
-  dependency is in the affected range; npm proposes `react-router-dom@7.18.7`, a major upgrade.
-  These are production dependencies shipped to users. The app is a client-rendered SPA (so the
-  SSR hydration advisory is not exercised) and currently uses fixed internal route destinations,
+  `GHSA-337j-9hxr-rhxg`, `GHSA-7m2v-44vx-v55w`, `GHSA-x8j4-g9rr-8j87`)**: the current
+  `react-router-dom@6.30.6` dependency is in the affected range; npm proposes
+  `react-router-dom@7.18.7`, a major upgrade requiring Node.js 20 (the current README supports 18).
+  These are production dependencies shipped to users. The app is a client-rendered SPA (so the SSR
+  hydration advisory is not exercised) and currently uses fixed internal route destinations,
   reducing exposure to redirect manipulation; route-matching denial of service still matters to a
-  browser session. Plan a v7 migration and regression-test navigation before upgrading.
+  browser session. Plan a v7 migration, raise the supported Node baseline if needed, and
+  regression-test navigation before upgrading.
 
 The production bundle also exceeds Vite's 500 kB chunk advisory. It still builds successfully,
 but bundle splitting and user-perceived load time should be reviewed.
