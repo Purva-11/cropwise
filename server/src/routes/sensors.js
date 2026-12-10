@@ -46,7 +46,10 @@ router.get('/', async (req, res, next) => {
 })
 
 router.post('/', async (req, res, next) => {
-  if (!config.SENSOR_API_KEY || req.get('x-api-key') !== config.SENSOR_API_KEY) {
+  if (!config.SENSOR_API_KEY) {
+    return res.status(503).json({ error: 'Sensor ingestion is not configured. Set SENSOR_API_KEY on the API server.' })
+  }
+  if (req.get('x-api-key') !== config.SENSOR_API_KEY) {
     return res.status(401).json({ error: 'A valid x-api-key is required.' })
   }
   if (!validReading(req.body || {})) {

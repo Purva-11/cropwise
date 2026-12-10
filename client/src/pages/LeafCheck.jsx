@@ -17,6 +17,7 @@ export default function LeafCheck() {
   const [diagnosis, setDiagnosis] = useState(null)
   const [history, setHistory] = useState([])
   const [error, setError] = useState('')
+  const [storageNotice, setStorageNotice] = useState('')
 
   useEffect(() => {
     let active = true
@@ -24,7 +25,10 @@ export default function LeafCheck() {
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(data.error || 'Could not load diagnosis history.')
-        if (active) setHistory(data.diagnoses || [])
+        if (active) {
+          setHistory(data.diagnoses || [])
+          setStorageNotice(data.message || '')
+        }
       })
       .catch((err) => {
         if (active) setError(err.message)
@@ -77,6 +81,7 @@ export default function LeafCheck() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Leaf diagnosis failed.')
       setDiagnosis(data.diagnosis)
+      setStorageNotice(data.message || '')
       setHistory((previous) => [data.diagnosis, ...previous].slice(0, 20))
     } catch (err) {
       setError(err.message || 'Could not reach the diagnosis service. Check your network and try again.')
@@ -112,6 +117,7 @@ export default function LeafCheck() {
       </div>
 
       {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-body-sm text-red-800">{error}</div>}
+      {storageNotice && <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-body-sm text-amber-900">{storageNotice}</div>}
       <p className="text-body-sm font-semibold text-amber-800">{t('leafCheck.estimate')}</p>
 
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-cw-outline-variant space-y-4">

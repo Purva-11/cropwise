@@ -6,7 +6,12 @@ const router = express.Router()
 const languages = { en: 'English', hi: 'Hindi', mr: 'Marathi' }
 
 router.get('/', async (req, res, next) => {
-  if (!supabase) return res.status(503).json({ error: 'Database is not configured.' })
+  if (!supabase) {
+    return res.json({
+      diagnoses: [],
+      message: 'Supabase is not configured; diagnosis history is unavailable.',
+    })
+  }
   try {
     const { data, error } = await supabase
       .from('leaf_diagnoses')
@@ -26,8 +31,6 @@ router.post('/', async (req, res, next) => {
     return res.status(400).json({ error: 'Upload a JPEG, PNG, WebP, or GIF image.' })
   }
   if (!languages[language]) return res.status(400).json({ error: 'Choose English, Hindi, or Marathi.' })
-  if (!supabase) return res.status(503).json({ error: 'Database is not configured.' })
-
   try {
     const base64 = image.slice(image.indexOf(',') + 1)
     const mediaType = mimeType || image.match(/^data:(image\/[^;]+)/i)?.[1]
@@ -73,13 +76,20 @@ router.post('/', async (req, res, next) => {
         prevention: diagnosis.prevention,
       },
     }
+    if (!supabase) {
+      return res.status(201).json({
+        diagnosis: { ...row, id: null, created_at: new Date().toISOString() },
+        saved: false,
+        message: 'Supabase is not configured; this diagnosis was not saved.',
+      })
+    }
     const { data, error } = await supabase
       .from('leaf_diagnoses')
       .insert(row)
       .select('id, top_diagnosis, confidence, detections, treatment_plan, created_at')
       .single()
     if (error) throw error
-    res.status(201).json({ diagnosis: data })
+    res.status(201).json({ diagnosis: data, saved: true })
   } catch (error) {
     next(error)
   }
