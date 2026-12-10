@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Disclaimer from '../components/Disclaimer'
+import { apiUrl } from '../lib/api'
 
 const diseaseGallery = [
   { name: 'Fall Armyworm', stage: 'Early Instar', img: '🐛', risk: 'High' },
@@ -19,7 +20,7 @@ export default function LeafCheck() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/leaf')
+    fetch(apiUrl('/api/leaf'))
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(data.error || 'Could not load diagnosis history.')
@@ -68,7 +69,7 @@ export default function LeafCheck() {
     setIsScanning(true)
     setError('')
     try {
-      const response = await fetch('/api/leaf', {
+      const response = await fetch(apiUrl('/api/leaf'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: image.preview, mimeType: image.mimeType, language: i18n.resolvedLanguage || 'en' }),

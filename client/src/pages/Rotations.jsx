@@ -17,6 +17,7 @@ import {
   ROTATION_STRATEGIES as SAMPLE_ROTATION_STRATEGIES,
   ROTATION_FAQ,
 } from '../data/sampleData'
+import { apiUrl } from '../lib/api'
 
 export default function Rotations() {
   const { t, i18n } = useTranslation()
@@ -43,10 +44,10 @@ export default function Rotations() {
     async function loadRotationData() {
       try {
         const [cRes, sRes, fRes, traitsRes] = await Promise.allSettled([
-          fetch(`/api/climate?lat=${location.lat}&lon=${location.lon}`),
-          fetch(`/api/soil?lat=${location.lat}&lon=${location.lon}`),
-          fetch(`/api/forecast?lat=${location.lat}&lon=${location.lon}`),
-          fetch('/api/crop-traits'),
+          fetch(apiUrl(`/api/climate?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl(`/api/soil?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl(`/api/forecast?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl('/api/crop-traits')),
         ])
 
         if (isCancelled) return
@@ -197,7 +198,7 @@ export default function Rotations() {
       setTranslatedText(explanations)
       return () => { active = false }
     }
-    fetch('/api/translate', {
+    fetch(apiUrl('/api/translate'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ texts: explanations, language }),

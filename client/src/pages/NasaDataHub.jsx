@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Disclaimer from '../components/Disclaimer'
 import { useLocationContext } from '../context/LocationContext'
+import { apiUrl } from '../lib/api'
 
 const datasets = [
   { id: 'power', resolution: '~55 km', status: 'dynamic' },
@@ -23,7 +24,7 @@ export default function NasaDataHub() {
 
   useEffect(() => {
     let active = true
-    fetch(`/api/climate?lat=${location.lat}&lon=${location.lon}`)
+    fetch(apiUrl(`/api/climate?lat=${location.lat}&lon=${location.lon}`))
       .then((response) => response.json())
       .then((data) => { if (active) setClimateData(data) })
       .catch(() => { if (active) setClimateData(null) })
@@ -35,7 +36,7 @@ export default function NasaDataHub() {
     let timer
     const fetchStatus = async () => {
       try {
-        const response = await fetch(`/api/nasa/status?lat=${location.lat}&lon=${location.lon}`)
+        const response = await fetch(apiUrl(`/api/nasa/status?lat=${location.lat}&lon=${location.lon}`))
         const data = await response.json()
         if (!response.ok) throw new Error(data.error || 'Could not load NASA processing status.')
         if (active) setNasaStatus(data)

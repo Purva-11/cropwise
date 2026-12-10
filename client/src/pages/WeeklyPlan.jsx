@@ -4,6 +4,7 @@ import Disclaimer from '../components/Disclaimer'
 import LocationDetector from '../components/LocationDetector'
 import { useLocationContext } from '../context/LocationContext'
 import { useSpeech } from '../hooks/useSpeech'
+import { apiUrl } from '../lib/api'
 
 export default function WeeklyPlan() {
   const { t, i18n } = useTranslation()
@@ -26,9 +27,9 @@ export default function WeeklyPlan() {
     async function loadForecast() {
       try {
         const [forecastResponse, climateResponse, soilResponse] = await Promise.all([
-          fetch(`/api/forecast?lat=${location.lat}&lon=${location.lon}`),
-          fetch(`/api/climate?lat=${location.lat}&lon=${location.lon}`),
-          fetch(`/api/soil?lat=${location.lat}&lon=${location.lon}`),
+          fetch(apiUrl(`/api/forecast?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl(`/api/climate?lat=${location.lat}&lon=${location.lon}`)),
+          fetch(apiUrl(`/api/soil?lat=${location.lat}&lon=${location.lon}`)),
         ])
         const [forecast, climate, soil] = await Promise.all([
           forecastResponse.json(), climateResponse.json(), soilResponse.json(),
@@ -135,7 +136,7 @@ export default function WeeklyPlan() {
       setTranslatedAdvice(texts)
       return () => { active = false }
     }
-    fetch('/api/translate', {
+    fetch(apiUrl('/api/translate'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ texts, language: i18n.resolvedLanguage }),
@@ -262,7 +263,7 @@ export default function WeeklyPlan() {
             )}
 
             <a
-              href="https://api.whatsapp.com"
+              href={`https://wa.me/?text=${encodeURIComponent(`CropWise weekly plan for ${fieldName}: ${plan.length} planned actions.`)}`}
               target="_blank"
               rel="noreferrer"
               className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all"

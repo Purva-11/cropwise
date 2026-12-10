@@ -45,7 +45,8 @@ The application utilizes an agronomy-focused color scheme rooted in dark forest 
 
 ### 1.2 Typography System
 
-**Primary Font Family:** `Plus Jakarta Sans`, sans-serif (Google Fonts weights: 400, 500, 700, 800)  
+**Primary Font Family:** `Plus Jakarta Sans`, sans-serif (Google Fonts weights: 400, 500, 700, 800)
+
 **Icon Font Family:** `Material Symbols Outlined`
 
 | Type Style | Size / Line Height | Weight | Letter Spacing | Usage |

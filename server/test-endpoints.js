@@ -1,7 +1,8 @@
-// Verification test script for all 6 CropWise Data Endpoints
-const BASE_URL = 'http://localhost:5000'
+// Verification test script for CropWise data endpoints
+const BASE_URL = process.env.BASE_URL || 'http://localhost:5000'
 const DEMO_LAT = 21.1458
 const DEMO_LON = 79.0882
+let failures = 0
 
 async function testEndpoint(name, url, validator) {
   process.stdout.write(`Testing [${name}] ... `)
@@ -16,10 +17,12 @@ async function testEndpoint(name, url, validator) {
       console.log(`PASS (Status 200, Valid Structure, Source: "${data.source ? data.source.substring(0, 45) + '...' : 'N/A'}")`)
       return { name, pass: true, data }
     } else {
+      failures += 1
       console.log(`FAIL - Validation: ${check}`)
       return { name, pass: false, error: check }
     }
   } catch (err) {
+    failures += 1
     console.log(`FAIL - ${err.message}`)
     return { name, pass: false, error: err.message }
   }
@@ -84,8 +87,8 @@ async function runAllTests() {
     console.log(`NOTE: cached flag was ${cacheData.cached}`)
   }
 
-  console.log(`\n=== All endpoint tests executed successfully ===\n`)
-  process.exit(0)
+  console.log(`\n=== Endpoint verification complete: ${failures === 0 ? 'all passed' : `${failures} failed`} ===\n`)
+  process.exit(failures === 0 ? 0 : 1)
 }
 
 // Give server a moment if invoked directly
