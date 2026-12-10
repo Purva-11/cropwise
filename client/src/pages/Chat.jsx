@@ -14,9 +14,34 @@ export default function Chat() {
   const [isRecording, setIsRecording] = useState(false)
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState('')
+  const [geminiConfigured, setGeminiConfigured] = useState(null)
+  const [configurationCheckFailed, setConfigurationCheckFailed] = useState(false)
   const [fieldContext, setFieldContext] = useState({ location, crop: 'Unknown' })
   const recognitionRef = useRef(null)
   const quickPrompts = [t('chat.prompt1'), t('chat.prompt2'), t('chat.prompt3')]
+  const providerUnavailable = geminiConfigured === false || configurationCheckFailed
+  const providerStatus = isSending
+    ? t('chat.thinking')
+    : geminiConfigured === false
+      ? t('chat.notConfigured')
+      : configurationCheckFailed
+        ? t('chat.availabilityUnknown')
+        : geminiConfigured === true
+          ? t('common.online')
+          : t('chat.checkingConfiguration')
+
+  useEffect(() => {
+    let active = true
+    fetch(apiUrl('/api/health'))
+      .then((response) => response.json())
+      .then((data) => {
+        if (active) setGeminiConfigured(Boolean(data.providers?.gemini))
+      })
+      .catch(() => {
+        if (active) setConfigurationCheckFailed(true)
+      })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -124,12 +149,30 @@ export default function Chat() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-full text-label-sm font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              {isSending ? t('chat.thinking') : t('common.online')}
+            <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-label-sm font-bold ${
+              providerUnavailable
+                ? 'bg-amber-50 text-amber-900 border border-amber-300'
+                : geminiConfigured === true
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                  : 'bg-gray-50 text-gray-700 border border-gray-300'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${
+                providerUnavailable ? 'bg-amber-500' : geminiConfigured === true ? 'bg-emerald-500 animate-pulse' : 'bg-gray-500'
+              }`} />
+              {providerStatus}
             </span>
           </div>
         </div>
+        {geminiConfigured === false && (
+          <p role="status" className="mt-3 text-body-sm text-amber-900">
+            {t('chat.geminiNotConfigured')}
+          </p>
+        )}
+        {configurationCheckFailed && geminiConfigured === null && (
+          <p role="status" className="mt-3 text-body-sm text-amber-900">
+            {t('chat.configurationCheckFailed')}
+          </p>
+        )}
       </div>
 
       {/* Quick Prompt Chips */}

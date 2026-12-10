@@ -6,8 +6,10 @@ services:
     rootDir: .
     buildCommand: npm ci --prefix server
     startCommand: npm start --prefix server
-    healthCheckPath: /api/health
+    healthCheckPath: /health
     envVars:
+      - key: CORS_ORIGIN
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: SUPABASE_URL

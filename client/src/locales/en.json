@@ -128,6 +128,11 @@
   "chat": {
     "title": "AI Agronomist",
     "online": "Online",
+    "notConfigured": "Not configured",
+    "checkingConfiguration": "Checking availability",
+    "availabilityUnknown": "Availability unknown",
+    "geminiNotConfigured": "Gemini chat is unavailable until GEMINI_API_KEY is configured on the server.",
+    "configurationCheckFailed": "Could not check Gemini configuration. Try sending a message to see if the service is available.",
     "placeholder": "Ask about your crops...",
     "quickPrompts": "Quick Questions",
     "advisor": "Gemini agricultural advisor",

@@ -128,6 +128,11 @@
   "chat": {
     "title": "AI कृषी तज्ज्ञ",
     "online": "ऑनलाइन",
+    "notConfigured": "कॉन्फिगर केलेले नाही",
+    "checkingConfiguration": "उपलब्धता तपासत आहे",
+    "availabilityUnknown": "उपलब्धता अज्ञात",
+    "geminiNotConfigured": "सर्व्हरवर GEMINI_API_KEY कॉन्फिगर होईपर्यंत Gemini चॅट उपलब्ध नाही.",
+    "configurationCheckFailed": "Gemini कॉन्फिगरेशन तपासता आले नाही. सेवा उपलब्ध आहे का हे पाहण्यासाठी संदेश पाठवा.",
     "placeholder": "आपल्या पिकाबद्दल विचारा...",
     "quickPrompts": "त्वरित प्रश्न",
     "advisor": "Gemini कृषी सल्लागार",

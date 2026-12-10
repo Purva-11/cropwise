@@ -1,3 +1,5 @@
+import { config } from './src/config/env.js'
+
 // Verification test script for CropWise data endpoints
 const BASE_URL = process.env.BASE_URL || 'http://localhost:5000'
 const DEMO_LAT = 21.1458
@@ -33,6 +35,37 @@ async function runAllTests() {
 
   // 1. Health
   await testEndpoint('Health Check', `${BASE_URL}/api/health`, (d) => d.status === 'ok')
+  await testEndpoint('Deployment Health Check', `${BASE_URL}/health`, (d) => d.status === 'ok')
+
+  process.stdout.write('Testing [Configured CORS Origin] ... ')
+  const allowedCors = await fetch(`${BASE_URL}/api/health`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: config.CORS_ORIGIN,
+      'Access-Control-Request-Method': 'GET',
+    },
+  })
+  if (allowedCors.headers.get('access-control-allow-origin') === config.CORS_ORIGIN) {
+    console.log('PASS')
+  } else {
+    failures += 1
+    console.log('FAIL - configured origin was not allowed')
+  }
+
+  process.stdout.write('Testing [Unconfigured CORS Origin] ... ')
+  const blockedCors = await fetch(`${BASE_URL}/api/health`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://not-allowed.example',
+      'Access-Control-Request-Method': 'GET',
+    },
+  })
+  if (!blockedCors.headers.has('access-control-allow-origin')) {
+    console.log('PASS')
+  } else {
+    failures += 1
+    console.log('FAIL - unconfigured origin received CORS access')
+  }
 
   // 2. Climate
   await testEndpoint('NASA POWER Climate', `${BASE_URL}/api/climate?lat=${DEMO_LAT}&lon=${DEMO_LON}`, (d) => {
@@ -85,6 +118,67 @@ async function runAllTests() {
     console.log(`PASS (cached: true, cached_at: ${cacheData.cached_at})`)
   } else {
     console.log(`NOTE: cached flag was ${cacheData.cached}`)
+  }
+
+  if (!config.GEMINI_API_KEY) {
+    process.stdout.write('Testing [Unconfigured Gemini] ... ')
+    const response = await fetch(`${BASE_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Test' }),
+    })
+    const data = await response.json()
+    if (response.status === 503 && data.error?.includes('Gemini is not configured')) {
+      console.log('PASS (clear configuration message)')
+    } else {
+      failures += 1
+      console.log(`FAIL - expected clear HTTP 503, got ${response.status}`)
+    }
+  }
+
+  if (!config.SUPABASE_URL || !config.SUPABASE_SERVICE_ROLE_KEY) {
+    process.stdout.write('Testing [Leaf History Without Supabase] ... ')
+    const response = await fetch(`${BASE_URL}/api/leaf`)
+    const data = await response.json()
+    if (response.ok && Array.isArray(data.diagnoses) && data.message?.includes('Supabase is not configured')) {
+      console.log('PASS (history unavailable message returned)')
+    } else {
+      failures += 1
+      console.log(`FAIL - expected a clear history notice, got HTTP ${response.status}`)
+    }
+  }
+
+  if (!config.SENSOR_API_KEY) {
+    process.stdout.write('Testing [Sensor Ingestion Without Key] ... ')
+    const response = await fetch(`${BASE_URL}/api/sensors`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ soil_moisture: 20 }),
+    })
+    const data = await response.json()
+    if (response.status === 503 && data.error?.includes('Sensor ingestion is not configured')) {
+      console.log('PASS (clear configuration message)')
+    } else {
+      failures += 1
+      console.log(`FAIL - expected clear HTTP 503, got ${response.status}`)
+    }
+  }
+
+  process.stdout.write('Testing [API Rate Limit] ... ')
+  let rateLimited = false
+  for (let attempt = 0; attempt < 61; attempt++) {
+    const response = await fetch(`${BASE_URL}/api/rate-limit-probe`)
+    if (response.status === 429) {
+      rateLimited = true
+      break
+    }
+    if (response.status !== 404) break
+  }
+  if (rateLimited) {
+    console.log('PASS (HTTP 429 after the request limit)')
+  } else {
+    failures += 1
+    console.log('FAIL - expected HTTP 429')
   }
 
   console.log(`\n=== Endpoint verification complete: ${failures === 0 ? 'all passed' : `${failures} failed`} ===\n`)

@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import { config } from './config/env.js'
 import { supabase } from './db/supabase.js'
+import { createRateLimiter } from './utils/rateLimit.js'
 
 import climateRouter from './routes/climate.js'
 import forecastRouter from './routes/forecast.js'
@@ -18,13 +19,25 @@ import nasaRouter from './routes/nasa.js'
 import cropTraitsRouter from './routes/cropTraits.js'
 
 const app = express()
+app.set('trust proxy', 1)
 
-// Middleware
-app.use(cors())
+const apiRateLimit = createRateLimiter({
+  limit: 60,
+  windowMs: 60_000,
+  message: 'Too many API requests. Please wait a minute and try again.',
+})
+const paidProviderRateLimit = createRateLimiter({
+  limit: 10,
+  windowMs: 60_000,
+  message: 'Too many AI requests. Please wait a minute and try again.',
+})
+
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || origin === config.CORS_ORIGIN),
+}))
 app.use(express.json({ limit: '8mb' }))
 
-// Health check endpoint
-app.get('/api/health', async (req, res) => {
+async function healthCheck(req, res) {
   let databaseConnected = false
   let databaseError = null
   if (supabase) {
@@ -41,6 +54,12 @@ app.get('/api/health', async (req, res) => {
     timestamp: new Date().toISOString(),
     service: 'CropWise Decision Support Backend',
     database_connected: databaseConnected,
+    providers: {
+      gemini: Boolean(config.GEMINI_API_KEY),
+      earthdata: Boolean(config.EARTHDATA_USERNAME && config.EARTHDATA_PASSWORD),
+      sensor_ingestion: Boolean(config.SENSOR_API_KEY),
+      database: Boolean(supabase),
+    },
     ...(databaseError ? { database_error: databaseError } : {}),
     endpoints: [
       'GET /api/climate?lat&lon',
@@ -59,9 +78,17 @@ app.get('/api/health', async (req, res) => {
       'GET /api/crop-traits',
     ],
   })
-})
+}
+
+app.get('/health', healthCheck)
+app.get('/api/health', healthCheck)
 
 // Data Endpoints
+app.use('/api', apiRateLimit)
+app.use(['/api/chat', '/api/translate'], paidProviderRateLimit)
+app.use('/api/leaf', (req, res, next) =>
+  req.method === 'POST' ? paidProviderRateLimit(req, res, next) : next()
+)
 app.use('/api/climate', climateRouter)
 app.use('/api/forecast', forecastRouter)
 app.use('/api/soil', soilRouter)
